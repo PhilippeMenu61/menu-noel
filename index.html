@@ -18,8 +18,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
 /* neige */
 #snow,#deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-#deco .hang{position:absolute;top:0;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
-@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+#deco .hang{--a:5deg;position:absolute;top:0;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(calc(-1*var(--a)))}to{transform:rotate(var(--a))}}
 #deco .st{position:absolute;animation:twk 3s ease-in-out infinite}
 @keyframes twk{50%{opacity:.25;transform:scale(.7)}}
 #deco .cor{position:absolute;bottom:0;opacity:.7}@media(max-width:720px){#deco .cor{display:none}}
@@ -294,7 +294,7 @@ const started=id=>{const s=S[id];return !!(s.e.length||s.plat)};
  const gift=(c,r)=>`<svg width="96" height="86" viewBox="0 0 96 86"><rect x="6" y="30" width="58" height="52" rx="4" fill="${c}"/><rect x="4" y="22" width="62" height="12" rx="3" fill="${c}" opacity=".85"/><rect x="31" y="22" width="8" height="60" fill="${r}"/><path d="M35 22c-8-14-24-12-18-2 3 4 12 3 18 2zm0 0c8-14 24-12 18-2-3 4-12 3-18 2z" fill="${r}"/><rect x="58" y="52" width="36" height="32" rx="3" fill="#2f8f5b"/><rect x="73" y="52" width="6" height="32" fill="#f2c14e"/><rect x="56" y="46" width="40" height="9" rx="2" fill="#2f8f5b"/></svg>`;
  const cane=`<svg width="90" height="120" viewBox="0 0 90 120"><path d="M30 118V38a20 20 0 0 1 40 0v8" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M30 118V38a20 20 0 0 1 40 0v8" stroke="#d42a3c" stroke-width="12" fill="none" stroke-dasharray="7 9" stroke-linecap="butt"/><g transform="translate(58 92)"><path d="M0 0c6-10 18-10 22-2-8 0-10 6-22 2zM0 0c-2-12 6-20 14-18-4 6 0 12-14 18z" fill="#2f8f5b"/><circle cx="2" cy="2" r="4" fill="#d42a3c"/><circle cx="-5" cy="-2" r="4" fill="#d42a3c"/></g></svg>`;
  const H=[["2%",40,40,"#d42a3c"],["9%",22,34,"#f2c14e"],["17%",40,28,"#4fc3ff"],["82%",50,30,"#ff7ad9"],["90%",115,40,"#d42a3c"],["96%",30,26,"#f2c14e"]];
- let h=H.map(([x,l,w,c],i)=>`<div class="hang" style="left:${x};animation-delay:-${i*0.9}s;opacity:.85">${bauble(c,l,w)}</div>`).join("");
+ let h=H.map(([x,l,w,c],i)=>`<div class="hang" style="left:${x};--a:${(3+Math.random()*10).toFixed(1)}deg;animation-duration:${(2.6+Math.random()*4.6).toFixed(2)}s;animation-delay:-${(Math.random()*7).toFixed(2)}s;opacity:.85">${bauble(c,l,w)}</div>`).join("");
  for(let i=0;i<16;i++)h+=`<div class="st" style="left:${(Math.random()*96).toFixed(1)}%;top:${(15+Math.random()*80).toFixed(1)}%;opacity:.55;animation-delay:-${(Math.random()*3).toFixed(1)}s">${star(8+Math.random()*10)}</div>`;
  h+=`<div class="cor" style="left:6px">${gift("#d42a3c","#f2c14e")}</div><div class="cor" style="right:4px">${cane}</div>`;
  document.getElementById("deco").innerHTML=h}
