@@ -275,7 +275,7 @@ const Hn=id=>H.find(h=>h.id===id).n;
 if(!PID[person]||PID[person].h!==home)person=P.find(p=>p.h===home).id;
 
 const clean=d=>{const o={e:[],plat:null};if(d){for(const v of [...(Array.isArray(d.e)?d.e:[]),d.e1,d.e2,d.ef,d.ec]){if(typeof v==="string"&&DISH[v]&&DISH[v].k!=="plat"&&!o.e.includes(v)&&o.e.length<2)o.e.push(v)}const v=d.plat;if(typeof v==="string"&&DISH[v]&&DISH[v].k==="plat")o.plat=v}return o};
-const has=(st,x)=>x.k==="plat"?st.plat===x.id:st.e.includes(x.id);
+const has=(st,x)=>DISH[x.id].k==="plat"?st.plat===x.id:st.e.includes(x.id);
 const picks=st=>[...st.e,st.plat].filter(Boolean);
 const done=id=>{const s=S[id];return !!(s.e.length&&s.plat)};
 const started=id=>{const s=S[id];return !!(s.e.length||s.plat)};
