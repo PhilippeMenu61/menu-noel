@@ -299,11 +299,11 @@ const started=id=>{const s=S[id];return !!(s.e.length||s.plat)};
  h+=`<div class="cor" style="left:6px">${gift("#d42a3c","#f2c14e")}</div><div class="cor" style="right:4px">${cane}</div>`;
  document.getElementById("deco").innerHTML=h}
 /* sapin */
-const BP=[[150,150],[212,148],[110,232],[180,242],[252,228],[82,318],[140,326],[222,328],[282,312]];
+const BP={philippe:[150,150],patricia:[212,148],fanny:[110,232],eva:[180,242],mickael:[252,228],laura:[82,318],gaetan:[140,326],sebastien:[222,328],chloe:[282,312]};
 function drawTree(){
   const was=drawTree.done||{};drawTree.done={};
   const spk=(x,y,dl)=>`<path class="spk" style="animation-delay:${dl}s" d="M${x} ${y-6}l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/>`;
-  $("#balls").innerHTML=P.map((p,i)=>{const[x,y]=BP[i],d=done(p.id),s=started(p.id);drawTree.done[p.id]=d;const fresh=d&&drawTree.init&&!was[p.id];
+  $("#balls").innerHTML=P.map((p,i)=>{const[x,y]=BP[p.id],d=done(p.id),s=started(p.id);drawTree.done[p.id]=d;const fresh=d&&drawTree.init&&!was[p.id];
    return `<g${fresh?' class="newb"':''}>${d?`<circle class="halo" style="animation-delay:-${(i*.37).toFixed(2)}s" cx="${x}" cy="${y}" r="25" fill="${p.c}" filter="url(#halo)"/>`:""}<circle class="bl ${d?"on":""}" cx="${x}" cy="${y}" r="${d?17:15}" fill="${d?p.c:"#3d5a4e"}" opacity="${d?1:s?.75:.55}" stroke="${d?"#fff":s?p.c:"#ffffff55"}" stroke-width="${d?2:s?3:1.5}"/>${d?`<ellipse cx="${x-6}" cy="${y-6}" rx="5" ry="3.2" fill="#fff" opacity=".7" transform="rotate(-35 ${x-6} ${y-6})"/>`:""}<rect x="${x-5}" y="${y-(d?21:19)}" width="10" height="6" rx="2" fill="#f2c14e"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#0006" stroke-width="2.5" paint-order="stroke" font-family="Nunito">${esc(p.i)}</text>${d?spk(x+15,y-12,-(i*.5)%1.6)+spk(x-15,y+12,-((i*.5)+.8)%1.6):""}<title>${esc(p.n)} : ${d?"complet":s?"en cours":"pas encore choisi"}</title></g>`}).join("");
   drawTree.init=true;
   const n=P.filter(p=>done(p.id)).length;
