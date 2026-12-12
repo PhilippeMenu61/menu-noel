@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le réveillon de la Tribu</title>
+<meta name="robots" content="noindex"><meta name="description" content="Application familiale de choix du menu de Noël : chaque foyer choisit pour chaque convive une entrée froide et ou chaude et un plat parmi la carte d'un traiteur. Les choix de tous apparaissent en direct sous forme de petits avatars sur chaque plat, avec un sapin dont les boules s'allument à mesure que les couverts sont complets. Ambiance festive avec neige qui tombe, rouge, vert sapin et or, plus une page de commande et une feuille de service pour le soir du réveillon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fir:#0d2a21;--fir2:#123a2d;--red:#d42a3c;--red2:#a81d2e;--gold:#f2c14e;--snow:#fffdf8;--ink:#1d2a24;--mut:#5d6b64;--line:#e6e0d4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--fir);color:#f4f1ea;font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.script{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+/* neige */
+#snow,#deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#deco .hang{position:absolute;top:0;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+#deco .st{position:absolute;animation:twk 3s ease-in-out infinite}
+@keyframes twk{50%{opacity:.25;transform:scale(.7)}}
+#deco .cor{position:absolute;bottom:0;opacity:.7}@media(max-width:720px){#deco .cor{display:none}}
+.lt{animation:blink 1.6s steps(1) infinite}
+.lt.d1{animation-delay:-.53s}.lt.d2{animation-delay:-1.07s}
+@keyframes blink{50%{opacity:.25}}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+main,header,nav,footer{position:relative;z-index:1}
+/* hero */
+header{background:radial-gradient(ellipse at 70% 30%,#1b5440 0,#0d2a2100 70%);padding:28px 0 10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,68px);color:var(--snow);text-shadow:0 3px 0 var(--red2)}
+.hero p{max-width:34em;color:#d9e6df;margin:12px 0}
+.count{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.count b{font-size:52px;color:var(--gold);line-height:1}
+.count span{color:#d9e6df}
+.bar{height:12px;border-radius:9px;background:#ffffff1f;overflow:hidden;max-width:420px;margin-top:8px}
+.bar div{height:100%;background:repeating-linear-gradient(135deg,var(--red) 0 12px,#fff 12px 20px);transition:width .8s ease}
+#tree{width:100%;max-width:360px;justify-self:center;display:block;overflow:visible}
+.bl{transition:fill .6s,opacity .6s}
+.bl.on{filter:url(#glow);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.75}}
+#star{transition:fill .8s}
+#star.on{fill:var(--gold);filter:url(#glow);animation:spin 6s linear infinite;transform-origin:180px 34px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;color:#cfe0d7;margin-top:6px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+/* nav */
+nav{position:sticky;top:0;background:#0d2a21ee;backdrop-filter:blur(6px);border-bottom:2px solid var(--gold);z-index:5}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;color:#f4f1ea;text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--red);color:#fff}
+nav a.own{border:1px dashed var(--gold)}
+section.view{display:none;padding:26px 0 60px}
+section.view.cur{display:block}
+.view h2{font-size:clamp(32px,5vw,46px);color:var(--gold);margin-bottom:8px}
+.lead{color:#d9e6df;max-width:44em;margin:0 0 18px}
+/* foyers */
+.homes{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
+.homes button{background:var(--fir2);color:#fff;border:2px solid #ffffff2a;border-radius:16px;padding:10px 14px;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:800}
+.homes button[aria-pressed=true]{border-color:var(--gold);background:#1d5a44}
+.ppl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.ppl button{background:var(--snow);color:var(--ink);border:3px solid transparent;border-radius:18px;padding:8px 14px 8px 8px;display:flex;align-items:center;gap:10px;min-height:56px;font-weight:800;text-align:left}
+.ppl button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 4px #d42a3c44}
+.ppl small{display:block;font-weight:600;color:var(--mut);font-size:13px}
+.ok{color:#1f8a4c}.ko{color:var(--red2)}
+/* avatars */
+.av{--c:#888;position:relative;flex:none;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font:800 13px/34px Nunito,sans-serif;text-align:center;border:2px solid #fff;margin-top:6px;display:inline-grid;place-items:center}
+.av svg{width:68%;height:68%;display:block}
+.av::before{content:"";position:absolute;left:5px;top:-9px;width:0;height:0;border-left:11px solid transparent;border-right:9px solid transparent;border-bottom:13px solid var(--red);transform:rotate(-14deg)}
+.av::after{content:"";position:absolute;left:19px;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff}
+.av.sm{width:28px;height:28px;font-size:11px;line-height:24px}
+.av.sm::before{left:4px;top:-8px;border-left-width:9px;border-right-width:7px;border-bottom-width:11px}
+.av.sm::after{left:15px;top:-10px;width:6px;height:6px}
+.av.lg{width:42px;height:42px;line-height:38px;font-size:15px}
+/* menu */
+.sel{background:var(--snow);color:var(--ink);border-radius:18px;padding:14px 16px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-left:8px solid var(--red)}
+.sel b{font-size:18px}
+.cat{margin:30px 0 10px;display:flex;align-items:center;gap:12px}
+.cat h3{font:700 clamp(28px,4vw,36px)/1 "Mountains of Christmas",serif;margin:0;color:var(--snow)}
+.cat em{font-style:normal;color:#cfe0d7;font-size:14px}
+.cat svg{flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.dish{position:relative;background:var(--snow);color:var(--ink);border:3px solid transparent;border-radius:18px;padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:150px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.dish:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0006}
+.dish .n{font-weight:800;font-size:16px;line-height:1.3}
+.dish .d{font-size:14px;color:var(--mut);line-height:1.35}
+.dish .pr{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.dish .pr b{font-size:18px;color:var(--red2)}
+.who{display:flex;flex-wrap:wrap;gap:0 2px;justify-content:flex-end}
+.dish.on{border-color:var(--red);background:#fff4f1}
+.dish.on::after{content:"✓";position:absolute;top:-12px;right:-10px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:800 18px/34px Nunito;text-align:center;box-shadow:0 2px 0 var(--red2)}
+.dish.pop{animation:pop .5s}
+@keyframes pop{30%{transform:scale(1.05) rotate(-1deg)}60%{transform:scale(.98)}}
+.spark{position:fixed;pointer-events:none;z-index:20;color:var(--gold);font-size:18px;animation:burst .9s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.3);opacity:0}}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+.note{background:#ffffff14;border:1px solid #ffffff2a;border-radius:14px;padding:10px 14px;color:#e8efe9;margin:10px 0}
+.warn{background:#f2c14e22;border-color:var(--gold)}
+/* tribu */
+.tbl{background:var(--snow);color:var(--ink);border-radius:18px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:15px}
+th{background:#f3ece0;font-size:13px;color:var(--mut)}
+td.p{display:flex;gap:10px;align-items:center;font-weight:800}
+.hh td{background:#fbf5ea;font-weight:800;color:var(--red2);padding-block:6px}
+.miss{color:#b0a99c;font-style:italic}
+/* commande & soirée */
+.paper{background:var(--snow);color:var(--ink);border-radius:18px;padding:20px;margin-bottom:18px}
+.paper h3{margin:0 0 6px;font:700 30px/1.1 "Mountains of Christmas",serif;color:var(--red2)}
+.paper .tot{display:flex;justify-content:space-between;font-weight:800;font-size:20px;border-top:3px double var(--ink);padding-top:10px;margin-top:8px}
+.num{text-align:right;white-space:nowrap}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800;min-height:44px}
+.btn.alt{background:var(--gold);color:var(--ink)}
+.serve{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.srv h4{margin:12px 0 4px;font-size:16px}
+.srv .q{display:inline-block;min-width:34px;background:var(--red);color:#fff;border-radius:8px;text-align:center;margin-right:6px}
+.srv ul{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.srv li{display:flex;align-items:center;gap:6px;background:#f3ece0;border-radius:999px;padding:0 10px 0 0;font-weight:700;font-size:14px}
+.srv li .av{margin:0}
+.srv li .av::before,.srv li .av::after{display:none}
+footer{padding:20px 0 40px;color:#9fb8ac;font-size:13px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--snow);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:800;z-index:30;transition:transform .3s;box-shadow:0 6px 20px #0007}
+#toast.show{transform:translateX(-50%)}
+@media(max-width:720px){.hero{grid-template-columns:1fr}#tree{max-width:260px}.count b{font-size:42px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<div id="deco" aria-hidden="true"></div>
+<div id="snow" aria-hidden="true"></div>
+<header>
+  <div class="wrap hero">
+    <div>
+      <h1>Le réveillon de la Tribu</h1>
+      <p>Choisis le menu de Noël de chaque convive de ton foyer : au moins une entrée (froide, chaude, ou les deux) et un plat. Tu peux revenir changer d'avis autant de fois que tu veux, et tu vois les choix des autres en direct.</p>
+      <div class="count"><b id="cnt">0 / 9</b><span>couverts complets</span></div>
+      <div class="bar"><div id="bar" style="width:0"></div></div>
+    </div>
+    <div>
+      <svg id="tree" viewBox="0 0 360 400" role="img" aria-label="Sapin de progression">
+        <defs>
+          <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f5b"/><stop offset="1" stop-color="#17573a"/></linearGradient>
+        </defs>
+        <rect x="160" y="330" width="40" height="44" rx="6" fill="#6b3f22"/>
+        <rect x="118" y="364" width="124" height="26" rx="6" fill="#d42a3c"/><rect x="172" y="364" width="16" height="26" fill="#f2c14e"/>
+        <polygon points="180,60 270,170 90,170" fill="url(#g1)"/>
+        <polygon points="180,120 300,255 60,255" fill="url(#g1)"/>
+        <polygon points="180,195 330,340 30,340" fill="url(#g1)"/>
+        <path d="M118 150 Q180 178 246 140 M95 238 Q185 272 280 222 M66 322 Q180 356 310 300" stroke="#0a1d16" stroke-width="2" fill="none"/>
+        <g id="lights"></g>
+        <polygon id="star" points="180,8 190,30 214,32 196,47 202,70 180,57 158,70 164,47 146,32 170,30" fill="#5d6b64" stroke="#fff6" stroke-width="2"/>
+        <g id="balls"></g>
+      </svg>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</header>
+<nav aria-label="Sections"><div class="wrap" id="nav">
+  <a href="#choisir">Mon menu</a>
+  <a href="#tribu">La tribu</a>
+  <a href="#commande" class="own" hidden>Commande Bayard</a>
+  <a href="#soiree" class="own" hidden>Feuille du réveillon</a>
+</div></nav>
+<main class="wrap">
+  <div id="status" class="note" hidden></div>
+
+  <section class="view" id="v-choisir">
+    <h2>Composer le menu</h2>
+    <p class="lead" id="howto">Choisis un convive de ton foyer, puis clique sur ses plats : un deuxième clic retire le choix.</p>
+    <p class="note" id="lockinfo" hidden></p>
+    <div class="homes" id="homes" role="group" aria-label="Foyer"></div>
+    <div class="ppl" id="ppl" role="group" aria-label="Convive"></div>
+    <div class="sel" id="sel"></div>
+    <div id="menu"></div>
+  </section>
+
+  <section class="view" id="v-tribu">
+    <h2>Les choix de la tribu</h2>
+    <p class="lead">Tout le monde, foyer par foyer. Ce tableau se met à jour tout seul.</p>
+    <div class="tbl scroll"><table class="stack"><thead><tr><th>Convive</th><th>Entrée froide</th><th>Entrée chaude</th><th>Plat</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-commande">
+    <h2>Commande pour Bayard</h2>
+    <p class="lead">Les quantités par plat, prêtes à dicter au téléphone. Bayard prend les réservations par téléphone au <b>0496 535 646</b>, au plus tard le <b>lundi 21 décembre</b>.</p>
+    <div id="cmdwarn"></div>
+    <div class="paper" id="cmd"></div>
+    <div class="btns"><button class="btn" id="cpcmd">Copier la commande</button><button class="btn alt" id="dlcmd">Télécharger la commande</button></div>
+    <p class="note">Carte des fêtes 2026-2027 : commande pour le réveillon de Noël jusqu'au lundi 21 décembre. Enlèvement le 24/12 de 10 h à 13 h à l'Atelier, rue Haute Voie 1A, 4537 Verlaine. Acompte en espèces ou par virement sur BE96 1030 3837 6605 avec la communication NOM + PRÉNOM + NOEL.</p>
+  </section>
+
+  <section class="view" id="v-soiree">
+    <h2>Feuille du réveillon</h2>
+    <p class="lead">Pour servir à table : chaque plat, et qui l'a commandé.</p>
+    <div class="btns"><button class="btn" id="dlsrv">Imprimer la feuille</button><button class="btn alt" id="cpsrv">Copier le texte</button></div>
+    <div class="serve" id="srv"></div>
+  </section>
+</main>
+<footer class="wrap">Carte des fêtes 2026-2027 du traiteur Bernard Bayard. Desserts non inclus.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const P=[
+ {id:"laura",n:"Laura",h:"laura",c:"#e0567a",i:"La"},
+ {id:"gaetan",n:"Gaëtan",h:"laura",c:"#2f7fc4",i:"Ga"},
+ {id:"sebastien",n:"Sébastien",h:"sebastien",c:"#1d9a6c",i:"Sé"},
+ {id:"chloe",n:"Chloé",h:"sebastien",c:"#a35bd6",i:"Ch"},
+ {id:"fanny",n:"Fanny",h:"mickael",c:"#ef7d1a",i:"Fa"},
+ {id:"eva",n:"Eva",h:"mickael",c:"#c9a000",i:"Ev"},
+ {id:"mickael",n:"Mickaël",h:"mickael",c:"#139a9a",i:"Mi"},
+ {id:"philippe",n:"Philippe",h:"philippe",c:"#b8322a",i:"Ph"},
+ {id:"patricia",n:"Patricia",h:"philippe",c:"#6a4fe0",i:"Pa"}];
+const H=[{id:"laura",n:"Laura & Gaëtan"},{id:"sebastien",n:"Sébastien & Chloé"},{id:"mickael",n:"Fanny, Eva & Mickaël"},{id:"philippe",n:"Philippe & Patricia"}];
+const CATS=[
+ {k:"ef",n:"Entrées froides",one:"Entrée froide",d:[
+  {id:"f1",n:"Rouget farci à la provençale",d:"Salade de fenouil et olives Taggiasche",p:22},
+  {id:"f2",n:"Pressé de canard confit et son foie gras au chicon",d:"Agrume",p:24},
+  {id:"f3",n:"Cannelloni de saumon mariné",d:"Avocat, betterave et vanille de Maurice",p:22},
+  {id:"f4",n:"Filet de bœuf mariné",d:"Comté et artichaut",p:22}]},
+ {k:"ec",n:"Entrées chaudes",one:"Entrée chaude",d:[
+  {id:"c1",n:"Saint-Jacques",d:"Gâteau d'épinard vapeur, pak-choï rôti, crème de panais, compote de poire",p:28},
+  {id:"c2",n:"Raviole de homard",d:"Son bouillon miso et petits légumes",p:23},
+  {id:"c3",n:"Tourte de cailles et ris de veau",d:"Épinards et morilles",p:30},
+  {id:"c4",n:"Gratin de poisson et crevette",d:"Sauce homardine à la citronnelle",p:23}]},
+ {k:"plat",n:"Plats",one:"Plat",d:[
+  {id:"p1",n:"Steak de biche grillé",d:"Navet cuit au lait de coco et romarin, gâteau de butternut, mousse de poire et jus à la crème de cassis de Bourgogne",p:29},
+  {id:"p2",n:"Entrecôte de veau Wellington",d:"Embeurrée de chou et légumes glacés, jus de veau aux champignons",p:28},
+  {id:"p3",n:"Ballotine de dinde farcie caponata",d:"Croûte d'herbes, parmesan, légumes croquants, crème tomate",p:25},
+  {id:"p4",n:"Effiloché de marcassin aux cacahuètes",d:"Patate douce, chicon, chou de Bruxelles, airelle",p:24}]}];
+const DISH={};CATS.forEach(c=>c.d.forEach(x=>DISH[x.id]={...x,k:c.k}));
+const PID={};P.forEach(p=>PID[p.id]=p);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const eur=n=>n.toLocaleString("fr-BE")+" €";
+const $=s=>document.querySelector(s);
+const W='fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const JOB={
+ laura:{j:"vétérinaire",g:`<g fill="#fff"><ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="6" cy="10" r="2.2"/><circle cx="10" cy="6.5" r="2.2"/><circle cx="14" cy="6.5" r="2.2"/><circle cx="18" cy="10" r="2.2"/></g>`},
+ gaetan:{j:"chef d'entreprise en peinture",g:`<g ${W}><rect x="3" y="4" width="15" height="6" rx="2" fill="#fff"/><path d="M18 7h3v5h-9v3"/><rect x="10.5" y="15" width="3" height="6" rx="1" fill="#fff"/></g>`},
+ sebastien:{j:"chef d'entreprise",g:`<g fill="#fff"><path d="M9 3h6l-1.5 3h-3z"/><path d="M10.5 6.5h3l2 10-3.5 4.5-3.5-4.5z"/></g>`},
+ chloe:{j:"gynécologue",g:`<g ${W}><path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="12" r="2" fill="#fff"/></g>`},
+ fanny:{j:"professeure de langue",g:`<g ${W}><path d="M4 5h16v10H10l-4 4v-4H4z" fill="#ffffff33"/><path d="M8 9h8M8 12h5"/></g>`},
+ eva:{j:"la petite de la tribu",g:`<g fill="#fff"><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="6.5" r="3"/><circle cx="12" cy="13" r="7"/></g><g fill="var(--c)"><circle cx="9.5" cy="12" r="1.2"/><circle cx="14.5" cy="12" r="1.2"/><ellipse cx="12" cy="15.5" rx="2" ry="1.4"/></g>`},
+ mickael:{j:"chef d'entreprise",g:`<g ${W}><rect x="3" y="8" width="18" height="12" rx="2" fill="#ffffff33"/><path d="M9 8V5h6v3M3 13h18"/></g>`},
+ philippe:{j:"interim manager",g:`<g ${W}><path d="M3 18l6-6 4 4 8-8"/><path d="M15 8h6v6"/></g>`},
+ patricia:{j:"responsable de supermarché",g:`<g ${W}><path d="M2 4h3l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.6" fill="#fff"/><circle cx="17" cy="19" r="1.6" fill="#fff"/></g>`}};
+const av=(p,cls="")=>`<span class="av ${cls}" style="--c:${p.c}" title="${esc(p.n)} (${esc(JOB[p.id].j)})"><svg viewBox="0 0 24 24" aria-hidden="true">${JOB[p.id].g}</svg></span>`;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let S={};P.forEach(p=>S[p.id]={ef:null,ec:null,plat:null});
+let home=null,person=null,db=null,canWrite=true,owner=false,dl=null,loaded=false,lock=null;
+try{home=localStorage.getItem("tribu-home");person=localStorage.getItem("tribu-person");lock=localStorage.getItem("tribu-lock")}catch(e){}
+{const hh=location.hash.slice(1);if(H.some(x=>x.id===hh))lock=hh}
+try{if(location.hash==="#orga")localStorage.setItem("tribu-orga","1");owner=localStorage.getItem("tribu-orga")==="1"}catch(e){owner=location.hash==="#orga"}
+if(owner)document.querySelectorAll("#nav .own").forEach(a=>a.hidden=false);
+if(!H.some(h=>h.id===lock))lock=null;
+if(lock)home=lock;
+if(!H.some(h=>h.id===home))home="laura";
+const mayPick=()=>owner||!!lock;
+const Hn=id=>H.find(h=>h.id===id).n;
+if(!PID[person]||PID[person].h!==home)person=P.find(p=>p.h===home).id;
+
+const clean=d=>{const o={ef:null,ec:null,plat:null};if(d){for(const k of["ef","ec","plat"]){const v=d[k];if(typeof v==="string"&&DISH[v]&&DISH[v].k===k)o[k]=v}}return o};
+const done=id=>{const s=S[id];return !!((s.ef||s.ec)&&s.plat)};
+const started=id=>{const s=S[id];return !!(s.ef||s.ec||s.plat)};
+
+/* neige */
+{const sn=$("#snow");let h="";for(let i=0;i<46;i++){const z=2+Math.random()*5;h+=`<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s;opacity:${(.4+Math.random()*.5).toFixed(2)}"></i>`}sn.innerHTML=h}
+
+/* guirlande lumineuse */
+{const C=[[[118,150],[180,178],[246,140]],[[95,238],[185,272],[280,222]],[[66,322],[180,356],[310,300]]],col=["#ff3b4f","#ffd54a","#4fc3ff","#ff7ad9","#fffbe6","#7dff8a"];let h="",n=0;
+ C.forEach(([a,c,b])=>{const k=10;for(let i=0;i<=k;i++){const t=i/k,u=1-t,x=u*u*a[0]+2*u*t*c[0]+t*t*b[0],y=u*u*a[1]+2*u*t*c[1]+t*t*b[1],co=col[n%col.length];
+  h+=`<g class="lt d${n%3}"><circle cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" r="7" fill="${co}" opacity=".35" filter="url(#glow)"/><ellipse cx="${x.toFixed(1)}" cy="${(y+4).toFixed(1)}" rx="3.4" ry="4.6" fill="${co}"/></g><rect x="${(x-1.8).toFixed(1)}" y="${(y-1.5).toFixed(1)}" width="3.6" height="2.6" fill="#0a1d16"/>`;n++}});
+ document.getElementById("lights").innerHTML=h}
+/* décos de fond */
+{const bauble=(c,l,w)=>`<svg width="${w}" height="${l+w+8}" viewBox="0 0 ${w} ${l+w+8}"><line x1="${w/2}" y1="0" x2="${w/2}" y2="${l}" stroke="#f2c14e88" stroke-width="1.5"/><rect x="${w/2-5}" y="${l}" width="10" height="7" rx="2" fill="#f2c14e"/><circle cx="${w/2}" cy="${l+6+w/2-2}" r="${w/2-2}" fill="${c}"/><ellipse cx="${w/2-w/7}" cy="${l+6+w/3}" rx="${w/9}" ry="${w/6}" fill="#fff6" transform="rotate(30 ${w/2-w/7} ${l+6+w/3})"/><path d="M4 ${l+6+w/2} q${w/4-2} -7 ${w/2-4} 0 t${w/2-4} 0" stroke="#fff8" stroke-width="2" fill="none"/></svg>`;
+ const star=z=>`<svg width="${z}" height="${z}" viewBox="0 0 20 20"><path d="M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z" fill="#f2c14e"/></svg>`;
+ const gift=(c,r)=>`<svg width="96" height="86" viewBox="0 0 96 86"><rect x="6" y="30" width="58" height="52" rx="4" fill="${c}"/><rect x="4" y="22" width="62" height="12" rx="3" fill="${c}" opacity=".85"/><rect x="31" y="22" width="8" height="60" fill="${r}"/><path d="M35 22c-8-14-24-12-18-2 3 4 12 3 18 2zm0 0c8-14 24-12 18-2-3 4-12 3-18 2z" fill="${r}"/><rect x="58" y="52" width="36" height="32" rx="3" fill="#2f8f5b"/><rect x="73" y="52" width="6" height="32" fill="#f2c14e"/><rect x="56" y="46" width="40" height="9" rx="2" fill="#2f8f5b"/></svg>`;
+ const cane=`<svg width="90" height="120" viewBox="0 0 90 120"><path d="M30 118V38a20 20 0 0 1 40 0v8" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M30 118V38a20 20 0 0 1 40 0v8" stroke="#d42a3c" stroke-width="12" fill="none" stroke-dasharray="7 9" stroke-linecap="butt"/><g transform="translate(58 92)"><path d="M0 0c6-10 18-10 22-2-8 0-10 6-22 2zM0 0c-2-12 6-20 14-18-4 6 0 12-14 18z" fill="#2f8f5b"/><circle cx="2" cy="2" r="4" fill="#d42a3c"/><circle cx="-5" cy="-2" r="4" fill="#d42a3c"/></g></svg>`;
+ const H=[["2%",40,40,"#d42a3c"],["9%",22,34,"#f2c14e"],["17%",40,28,"#4fc3ff"],["82%",50,30,"#ff7ad9"],["90%",115,40,"#d42a3c"],["96%",30,26,"#f2c14e"]];
+ let h=H.map(([x,l,w,c],i)=>`<div class="hang" style="left:${x};animation-delay:-${i*0.9}s;opacity:.85">${bauble(c,l,w)}</div>`).join("");
+ for(let i=0;i<16;i++)h+=`<div class="st" style="left:${(Math.random()*96).toFixed(1)}%;top:${(15+Math.random()*80).toFixed(1)}%;opacity:.55;animation-delay:-${(Math.random()*3).toFixed(1)}s">${star(8+Math.random()*10)}</div>`;
+ h+=`<div class="cor" style="left:6px">${gift("#d42a3c","#f2c14e")}</div><div class="cor" style="right:4px">${cane}</div>`;
+ document.getElementById("deco").innerHTML=h}
+/* sapin */
+const BP=[[150,150],[212,148],[110,232],[180,242],[252,228],[82,318],[140,326],[222,328],[282,312]];
+function drawTree(){
+  $("#balls").innerHTML=P.map((p,i)=>{const[x,y]=BP[i],d=done(p.id),s=started(p.id);
+   return `<g><circle class="bl ${d?"on":""}" cx="${x}" cy="${y}" r="15" fill="${d?p.c:"#3d5a4e"}" opacity="${d?1:s?.75:.55}" stroke="${s&&!d?p.c:"#ffffff55"}" stroke-width="${s&&!d?3:1.5}"/><rect x="${x-5}" y="${y-19}" width="10" height="6" rx="2" fill="#f2c14e"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Nunito">${esc(p.i)}</text><title>${esc(p.n)} : ${d?"complet":s?"en cours":"pas encore choisi"}</title></g>`}).join("");
+  const n=P.filter(p=>done(p.id)).length;
+  $("#star").classList.toggle("on",n===P.length);
+  $("#cnt").textContent=n+" / "+P.length;$("#bar").style.width=(n/P.length*100)+"%";
+  $("#legend").innerHTML=`<span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#f2c14e"/></svg>boule allumée : couvert complet</span><span>l'étoile brille à 9 sur 9</span>`;
+}
+
+/* choix */
+function renderPick(){
+  const showAll=owner||!lock;$("#homes").hidden=!showAll;
+  const li=$("#lockinfo");
+  if(owner){li.hidden=false;li.textContent="Tu es l'organisateur : tu peux choisir pour tous les foyers."}
+  else if(lock){li.hidden=false;li.textContent="Ton foyer : "+Hn(lock)+". Tu vois les choix des autres foyers sur les plats, mais tu ne peux modifier que les tiens."}
+  else{li.hidden=false;li.textContent="Avant de commencer, clique sur ton foyer. Ce choix est mémorisé sur cet appareil ; ensuite tu ne pourras choisir que pour ton foyer."}
+  $("#homes").innerHTML=H.map(h=>{const ps=P.filter(p=>p.h===h.id),ok=ps.every(p=>done(p.id));return `<button data-h="${h.id}" aria-pressed="${h.id===home}">${ps.map(p=>av(p,"sm")).join("")}<span>${esc(h.n)}${ok?" ✓":""}</span></button>`}).join("");
+  $("#ppl").innerHTML=P.filter(p=>p.h===home).map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===person}">${av(p,"lg")}<span>${esc(p.n)}<small class="${done(p.id)?"ok":"ko"}">${done(p.id)?"menu complet":started(p.id)?"à compléter":"rien choisi"}</small></span></button>`).join("");
+  const s=S[person],p=PID[person];
+  const miss=[];if(!s.ef&&!s.ec)miss.push("une entrée");if(!s.plat)miss.push("un plat");
+  $("#sel").innerHTML=`${av(p,"lg")}<b>${esc(p.n)}</b><span>${["ef","ec","plat"].map(k=>s[k]?esc(DISH[s[k]].n):"").filter(Boolean).join(" · ")||"<span class='miss'>Rien de choisi pour l'instant</span>"}</span><span style="margin-left:auto" class="${miss.length?"ko":"ok"}"><b>${miss.length?"Il manque "+miss.join(" et "):"Menu complet ✓"}</b></span>`;
+  renderMenu();
+}
+const ICON={
+ ef:`<svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 l4 10 h10 l-8 6 3 10 -9-6 -9 6 3-10 -8-6 h10z" fill="#bfe6ff"/></svg>`,
+ ec:`<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="24" r="13" fill="#d42a3c"/><rect x="16" y="7" width="8" height="6" rx="2" fill="#f2c14e"/><path d="M14 20 q6 -6 12 0" stroke="#fff8" stroke-width="3" fill="none"/></svg>`,
+ plat:`<svg width="40" height="40" viewBox="0 0 40 40"><polygon points="20,3 33,22 7,22" fill="#2f8f5b"/><polygon points="20,12 37,34 3,34" fill="#2f8f5b"/><rect x="17" y="34" width="6" height="5" fill="#6b3f22"/><circle cx="20" cy="4" r="3" fill="#f2c14e"/></svg>`};
+let menuBuilt=false;
+function renderMenu(){
+  const m=$("#menu");
+  if(!menuBuilt){
+    m.innerHTML=CATS.map(c=>`<div class="rv"><div class="cat">${ICON[c.k]}<h3>${esc(c.n)}</h3><em>${c.k==="plat"?"un seul par personne":"au choix, une par personne"}</em></div><div class="grid">${c.d.map(x=>`<button class="dish" data-d="${x.id}"><span class="n">${esc(x.n)}</span><span class="d">${esc(x.d)}</span><span class="pr"><span class="who"></span></span></button>`).join("")}</div></div>`).join("");
+    menuBuilt=true;observeReveal();
+  }
+  const s=S[person];
+  m.querySelectorAll(".dish").forEach(b=>{const x=DISH[b.dataset.d],on=s[x.k]===x.id;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
+    const who=P.filter(p=>S[p.id][x.k]===x.id);b.querySelector(".who").innerHTML=who.map(p=>av(p,"sm")).join("");
+    b.setAttribute("aria-label",`${x.n}${on?", choisi":""}${who.length?", déjà choisi par "+who.map(p=>p.n).join(", "):""}`)});
+}
+function observeReveal(){
+  const els=document.querySelectorAll(".rv:not(.in)");
+  if(reduce||!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in"));return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});
+  els.forEach(e=>io.observe(e));
+}
+function sparkle(el){
+  if(reduce)return;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,ch=["✦","★","❄","✧"];
+  for(let i=0;i<14;i++){const s=document.createElement("span");s.className="spark";s.textContent=ch[i%4];const a=Math.PI*2*i/14,d=60+Math.random()*50;
+   s.style.cssText=`left:${cx}px;top:${cy}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;color:${i%2?"#f2c14e":"#d42a3c"}`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}
+}
+
+/* tribu */
+function renderTribu(){
+  const cell=(id,k)=>{const v=S[id][k];return v?esc(DISH[v].n):`<span class="miss">—</span>`};
+  $("#tb").innerHTML=H.map(h=>`<tr class="hh"><td colspan="4">${esc(h.n)}</td></tr>`+P.filter(p=>p.h===h.id).map(p=>`<tr><td class="p">${av(p,"sm")}${esc(p.n)} ${done(p.id)?"<span class='ok'>✓</span>":""}</td><td>${cell(p.id,"ef")}</td><td>${cell(p.id,"ec")}</td><td>${cell(p.id,"plat")}</td></tr>`).join("")).join("");
+}
+
+/* commande */
+function counts(){return CATS.map(c=>({c,rows:c.d.map(x=>({x,ps:P.filter(p=>S[p.id][c.k]===x.id)})).filter(r=>r.ps.length)}))}
+function orderText(){
+  const cs=counts();let t="Commande réveillon de Noël, au nom de Philippe\n",tot=0;
+  cs.forEach(({c,rows})=>{if(!rows.length)return;t+="\n"+c.n.toUpperCase()+"\n";rows.forEach(({x,ps})=>{tot+=x.p*ps.length;t+=`${ps.length} × ${x.n} (${x.d}) : ${ps.length} × ${x.p} € = ${x.p*ps.length} €\n`})});
+  t+=`\nTotal : ${eur(tot)} pour ${P.length} couverts\nEnlèvement le 24/12 entre 10 h et 13 h à l'Atelier, rue Haute Voie 1A, 4537 Verlaine.\nAcompte en espèces ou par virement sur BE96 1030 3837 6605, communication : NOM + PRÉNOM + NOEL.\n`;return{t,tot};
+}
+function renderCmd(){
+  const cs=counts(),n=P.filter(p=>done(p.id)).length,miss=P.filter(p=>!done(p.id));let tot=0;
+  $("#cmdwarn").innerHTML=n===P.length?`<p class="note">Les 9 couverts sont complets : la commande peut partir.</p>`:`<p class="note warn">Encore ${miss.length} couvert${miss.length>1?"s":""} à compléter : ${miss.map(p=>esc(p.n)).join(", ")}.</p>`;
+  $("#cmd").innerHTML=`<h3>Bon de commande</h3>`+cs.map(({c,rows})=>`<h4 style="margin:14px 0 4px">${esc(c.n)}</h4>`+(rows.length?`<table><tbody>${rows.map(({x,ps})=>{tot+=x.p*ps.length;return `<tr><td class="num" style="width:3em"><b>${ps.length} ×</b></td><td><b>${esc(x.n)}</b><br><small style="color:var(--mut)">${esc(x.d)}</small></td><td class="num">${eur(x.p)}</td><td class="num"><b>${eur(x.p*ps.length)}</b></td></tr>`}).join("")}</tbody></table>`:`<p class="miss">Aucun</p>`)).join("")+`<div class="tot"><span>Total</span><span>${eur(tot)}</span></div>`;
+}
+/* soirée */
+function renderSrv(){
+  $("#srv").innerHTML=counts().map(({c,rows})=>`<div class="paper srv"><h3>${esc(c.n)}</h3>${rows.length?rows.map(({x,ps})=>`<h4><span class="q">${ps.length}</span>${esc(x.n)}</h4><ul>${ps.map(p=>`<li>${av(p,"sm")}${esc(p.n)}</li>`).join("")}</ul>`).join(""):`<p class="miss">Personne pour l'instant</p>`}</div>`).join("");
+}
+function srvText(){let t="Feuille du réveillon\n";counts().forEach(({c,rows})=>{t+="\n"+c.n.toUpperCase()+"\n";rows.forEach(({x,ps})=>t+=`- ${x.n} (${ps.length}) : ${ps.map(p=>p.n).join(", ")}\n`)});return t}
+function srvHtml(){
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Feuille du réveillon</title><style>body{font:15px/1.45 Georgia,serif;margin:28px;color:#222}h1{color:#a81d2e;margin:0 0 4px}h2{border-bottom:2px solid #a81d2e;color:#a81d2e;margin:22px 0 8px}.d{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted #bbb;break-inside:avoid}.q{font-weight:bold;min-width:2.2em}.w{color:#444}@media print{body{margin:12mm}}</style></head><body><h1>Réveillon de Noël, feuille de service</h1><div>${P.length} convives</div>`+counts().map(({c,rows})=>`<h2>${esc(c.n)}</h2>`+rows.map(({x,ps})=>`<div class="d"><span class="q">${ps.length} ×</span><span><b>${esc(x.n)}</b><br><span class="w">${ps.map(p=>esc(p.n)).join(", ")}</span></span></div>`).join("")).join("")+`<h2>Par convive</h2>`+P.map(p=>`<div class="d"><span class="q" style="min-width:6em">${esc(p.n)}</span><span class="w">${["ef","ec","plat"].map(k=>S[p.id][k]?esc(DISH[S[p.id][k]].n):"").filter(Boolean).join(" · ")}</span></div>`).join("")+`</body></html>`;
+}
+
+function renderAll(){drawTree();renderPick();renderTribu();if(owner){renderCmd();renderSrv()}}
+
+/* routage */
+const VIEWS=["choisir","tribu","commande","soiree"];
+function route(){
+  let h=location.hash.slice(1);if(h==="orga")h="commande";
+  if(H.some(x=>x.id===h)){if(!owner){lock=h;try{localStorage.setItem("tribu-lock",h)}catch(e){}}setHome(h);h="choisir"}
+  if(!VIEWS.includes(h)||((h==="commande"||h==="soiree")&&!owner))h="choisir";
+  VIEWS.forEach(v=>$("#v-"+v).classList.toggle("cur",v===h));
+  document.querySelectorAll("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+function setHome(h){home=h;const cur=PID[person];if(!cur||cur.h!==h)person=P.find(p=>p.h===h).id;try{localStorage.setItem("tribu-home",home);localStorage.setItem("tribu-person",person)}catch(e){}renderPick()}
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+function status(t,warn){const e=$("#status");if(!t){e.hidden=true;return}e.hidden=false;e.className="note"+(warn?" warn":"");e.textContent=t}
+
+/* écriture : une à la fois par convive */
+const q={};
+function save(id){
+  if(!db)return;
+  q[id]=(q[id]||Promise.resolve()).then(()=>db.doc(id).set({...S[id],at:Date.now()})).catch(e=>{
+    status("Le choix n'a pas pu être enregistré. Réessaie dans un instant.",true);
+  });
+}
+
+document.addEventListener("click",e=>{
+  const hb=e.target.closest("[data-h]");if(hb){const h=hb.dataset.h;if(!owner&&!lock){lock=h;try{localStorage.setItem("tribu-lock",h)}catch(x){}toast("Foyer mémorisé : "+Hn(h))}else if(!owner&&h!==lock)return;setHome(h);return}
+  const pb=e.target.closest("[data-p]");if(pb){person=pb.dataset.p;try{localStorage.setItem("tribu-person",person)}catch(x){}renderPick();return}
+  const db_=e.target.closest(".dish");if(db_){
+    if(!mayPick()){toast("Clique d'abord sur ton foyer, en haut");document.getElementById("homes").scrollIntoView({behavior:"smooth",block:"center"});return}
+    if(!owner&&PID[person].h!==lock)return;
+    if(!canWrite){toast("Lecture seule : tu ne peux pas modifier");return}
+    if(db&&!loaded){toast("Un instant, je charge les choix…");return}
+    const x=DISH[db_.dataset.d],s=S[person];const on=s[x.k]===x.id;
+    S[person]={...s,[x.k]:on?null:x.id};
+    if(!on){sparkle(db_);toast(PID[person].n+" : "+x.n)}
+    renderAll();save(person);
+    if(!on&&done(person))setTimeout(()=>toast("Menu de "+PID[person].n+" complet ✓"),900);
+  }
+});
+window.addEventListener("hashchange",route);
+
+$("#cpcmd").onclick=async()=>{try{await navigator.clipboard.writeText(orderText().t);toast("Commande copiée")}catch(e){toast("Copie refusée par le navigateur")}};
+$("#cpsrv").onclick=async()=>{try{await navigator.clipboard.writeText(srvText());toast("Texte copié")}catch(e){toast("Copie refusée par le navigateur")}};
+$("#dlsrv").onclick=()=>{const w=window.open("","_blank");if(!w){toast("Autorise les fenêtres pour imprimer");return}w.document.write(srvHtml());w.document.close();w.focus();setTimeout(()=>w.print(),400)};
+$("#dlcmd").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([orderText().t],{type:"text/plain;charset=utf-8"}));a.download="commande-bayard.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+
+renderAll();route();
+
+/* données partagées (Supabase) */
+(async()=>{
+  const SB_URL="https://qjdjgthwysxeggcnqjip.supabase.co",SB_KEY="sb_publishable__5VhOre2et3rDLgUF9cQIQ_YVrBW0JJ";
+  const timer=setTimeout(()=>{if(!loaded)status("Je n'arrive pas encore à joindre les choix de la tribu… patiente un peu.",true)},10000);
+  if(!window.supabase){clearTimeout(timer);status("La connexion aux choix n'a pas pu se charger. Recharge la page.",true);return}
+  const sb=window.supabase.createClient(SB_URL,SB_KEY);
+  const apply=r=>{if(r&&PID[r.personne])S[r.personne]=clean(r)};
+  const load=async()=>{const{data,error}=await sb.from("noel_choix").select("*");if(error)throw error;data.forEach(apply);loaded=true;clearTimeout(timer);status("");renderAll()};
+  db={doc:id=>({set:async v=>{const{error}=await sb.from("noel_choix").upsert({personne:id,ef:v.ef,ec:v.ec,plat:v.plat,maj:new Date().toISOString()});if(error)throw error}})};
+  try{await load()}catch(e){clearTimeout(timer);status("Impossible de lire les choix pour l'instant. Recharge la page plus tard.",true)}
+  sb.channel("noel").on("postgres_changes",{event:"*",schema:"public",table:"noel_choix"},p=>{apply(p.new);renderAll()}).subscribe();
+  setInterval(()=>{if(!document.hidden)load().catch(()=>{})},30000);
+})();
+}
+</script>
+</body>
+</html>
