@@ -1,4 +1,4 @@
-// Tests des scénarios de choix (copie isolée, sans base de données).
+// Tests des scénarios de choix et des accès par foyer (copie isolée, sans base de données).
 // Lancer : npm i jsdom@24 && node tests/scenarios.test.js index.html
 const {JSDOM}=require("jsdom");const fs=require("fs");
 let html=fs.readFileSync(process.argv[2],"utf8").replace(/<script src=[^>]*><\/script>/g,"").replace(/<link[^>]*>/g,"");
@@ -51,3 +51,31 @@ await run("9 convives, quantités cumulées",[
   const tot=3*22+24+22+22+4*28+23+30+23+3*29+2*28+2*25+2*24;check("total "+tot,order.includes("Total : "+tot.toLocaleString("fr-BE")+" €"),order.match(/Total.*/)[0])});
 console.log(`\nRÉSULTAT : ${ok} vérifications OK, ${fail} échec(s)`);
 })();
+// Tests d'accès par foyer
+(async()=>{await new Promise(r=>setTimeout(r,1500));
+const {JSDOM}=require("jsdom");
+let f2=0,o2=0;const ck=(n,c)=>{if(c)o2++;else{f2++;console.log("ÉCHEC accès:",n)}};
+const page=(hash,storage)=>{const dom=new JSDOM(html,{url:"https://test.local/"+hash,runScripts:"dangerously",pretendToBeVisual:true,beforeParse(w){w.matchMedia=()=>({matches:true});w.HTMLElement.prototype.scrollIntoView=()=>{};for(const[k,v]of Object.entries(storage||{}))w.localStorage.setItem(k,v)}});return dom};
+// 1. lien Sébastien sur un appareil qui avait le mode organisateur
+let d=page("#sebastien",{"tribu-orga":"1"}).window.document;
+ck("pas d'onglet commande",d.querySelector('a[href="#commande"]').hidden);
+ck("choix des foyers masqué",d.querySelector("#homes").hidden);
+ck("convives = Sébastien, Chloé",[...d.querySelectorAll("[data-p]")].map(b=>b.dataset.p).join()==="sebastien,chloe");
+ck("pas de bouton Fanny",!d.querySelector('[data-p="fanny"]'));
+// 2. lien Sébastien, clic sur un plat : enregistré pour Sébastien seulement
+d.querySelector('.dish[data-d="p1"]').click();
+ck("plat pour Sébastien",d.querySelector("#sel").textContent.includes("Sébastien")&&d.querySelector("#sel").textContent.includes("Steak"));
+// 3. lien sans foyer, sans organisateur : clic bloqué tant que le foyer n'est pas choisi
+d=page("",{}).window.document;d.querySelector('.dish[data-d="p1"]').click();
+ck("clic bloqué sans foyer",!d.querySelector('.dish[data-d="p1"]').classList.contains("on"));
+d.querySelector('[data-h="mickael"]').click();
+ck("après choix, foyer verrouillé",d.querySelector("#homes").hidden);
+ck("convives Mickaël",[...d.querySelectorAll("[data-p]")].map(b=>b.dataset.p).join()==="fanny,eva,mickael");
+// 4. lien organisateur : tout est accessible
+d=page("#orga",{"tribu-lock":"laura"}).window.document;
+ck("orga : onglet commande",!d.querySelector('a[href="#commande"]').hidden);
+ck("orga : tous les foyers",!d.querySelector("#homes").hidden);
+// 5. retour sur le lien organisateur après un lien de foyer
+const dom=page("#sebastien",{"tribu-orga":"1"});dom.window.location.hash="#orga";await new Promise(r=>setTimeout(r,50));
+ck("repasse en organisateur",!dom.window.document.querySelector('a[href="#commande"]').hidden);
+console.log(`ACCÈS : ${o2} vérifications OK, ${f2} échec(s)`);})();

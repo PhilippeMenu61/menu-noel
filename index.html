@@ -265,8 +265,8 @@ let S={};P.forEach(p=>S[p.id]={e:[],plat:null});
 let home=null,person=null,db=null,canWrite=true,owner=false,dl=null,loaded=false,lock=null;
 try{home=localStorage.getItem("tribu-home");person=localStorage.getItem("tribu-person");lock=localStorage.getItem("tribu-lock")}catch(e){}
 {const hh=location.hash.slice(1);if(H.some(x=>x.id===hh))lock=hh}
-try{if(location.hash==="#orga")localStorage.setItem("tribu-orga","1");owner=localStorage.getItem("tribu-orga")==="1"}catch(e){owner=location.hash==="#orga"}
-if(owner)document.querySelectorAll("#nav .own").forEach(a=>a.hidden=false);
+function setOrga(v){owner=v;try{if(v)localStorage.setItem("tribu-orga","1");else localStorage.removeItem("tribu-orga")}catch(e){}document.querySelectorAll("#nav .own").forEach(a=>a.hidden=!v)}
+{const hh=location.hash.slice(1);let v=false;try{v=localStorage.getItem("tribu-orga")==="1"}catch(e){}if(hh==="orga")v=true;if(H.some(x=>x.id===hh))v=false;setOrga(v)}
 if(!H.some(h=>h.id===lock))lock=null;
 if(lock)home=lock;
 if(!H.some(h=>h.id===home))home="laura";
@@ -387,8 +387,8 @@ function renderAll(){drawTree();renderPick();renderTribu();if(owner){renderCmd()
 /* routage */
 const VIEWS=["choisir","tribu","commande","soiree"];
 function route(){
-  let h=location.hash.slice(1);if(h==="orga")h="commande";
-  if(H.some(x=>x.id===h)){if(!owner){lock=h;try{localStorage.setItem("tribu-lock",h)}catch(e){}}setHome(h);h="choisir"}
+  let h=location.hash.slice(1);if(h==="orga"){if(!owner)setOrga(true);h="commande"}
+  if(H.some(x=>x.id===h)){if(owner)setOrga(false);lock=h;try{localStorage.setItem("tribu-lock",h)}catch(e){}setHome(h);h="choisir"}
   if(!VIEWS.includes(h)||((h==="commande"||h==="soiree")&&!owner))h="choisir";
   VIEWS.forEach(v=>$("#v-"+v).classList.toggle("cur",v===h));
   document.querySelectorAll("#nav a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
