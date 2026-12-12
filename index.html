@@ -441,10 +441,10 @@ renderAll();route();
   if(!window.supabase){clearTimeout(timer);status("La connexion aux choix n'a pas pu se charger. Recharge la page.",true);return}
   const sb=window.supabase.createClient(SB_URL,SB_KEY);
   const apply=r=>{if(r&&PID[r.personne])S[r.personne]=clean(r)};
-  const load=async()=>{const{data,error}=await sb.from("noel_choix").select("*");if(error)throw error;data.forEach(apply);loaded=true;clearTimeout(timer);status("");renderAll()};
+  const load=async()=>{const{data,error}=await sb.from("noel_choix").select("*");if(error)throw error;const seen=new Set(data.map(r=>r.personne));P.forEach(p=>{if(!seen.has(p.id)&&!q[p.id])S[p.id]={e:[],plat:null}});data.forEach(apply);loaded=true;clearTimeout(timer);status("");renderAll()};
   db={doc:id=>({set:async v=>{const{error}=await sb.from("noel_choix").upsert({personne:id,e1:v.e[0]||null,e2:v.e[1]||null,plat:v.plat,maj:new Date().toISOString()});if(error)throw error}})};
   try{await load()}catch(e){clearTimeout(timer);status("Impossible de lire les choix pour l'instant. Recharge la page plus tard.",true)}
-  sb.channel("noel").on("postgres_changes",{event:"*",schema:"public",table:"noel_choix"},p=>{apply(p.new);renderAll()}).subscribe();
+  sb.channel("noel").on("postgres_changes",{event:"*",schema:"public",table:"noel_choix"},p=>{if(p.eventType==="DELETE"&&p.old&&PID[p.old.personne])S[p.old.personne]={e:[],plat:null};else apply(p.new);renderAll()}).subscribe();
   setInterval(()=>{if(!document.hidden)load().catch(()=>{})},30000);
 })();
 }
