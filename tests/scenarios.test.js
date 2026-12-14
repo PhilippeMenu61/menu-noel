@@ -81,7 +81,7 @@ d=page("",{}).window.document;d.querySelector('.dish[data-d="p1"]').click();
 ck("clic bloqué sans foyer",!d.querySelector('.dish[data-d="p1"]').classList.contains("on"));
 d.querySelector('[data-h="mickael"]').click();
 ck("après choix, foyer verrouillé",d.querySelector("#homes").hidden);
-ck("convives Mickaël",[...d.querySelectorAll("[data-p]")].map(b=>b.dataset.p).join()==="fanny,eva,mickael");
+ck("convives Michael",[...d.querySelectorAll("[data-p]")].map(b=>b.dataset.p).join()==="fanny,eva,mickael");
 // 4. lien organisateur : tout est accessible
 d=page("#orga",{"tribu-lock":"laura"}).window.document;
 ck("orga : onglet commande",!d.querySelector('a[href="#commande"]').hidden);
