@@ -4,6 +4,7 @@ create table public.noel_choix (
   e1 text check (e1 is null or e1 in ('f1','f2','f3','f4','c1','c2','c3','c4')),
   e2 text check (e2 is null or e2 in ('f1','f2','f3','f4','c1','c2','c3','c4')),
   plat text check (plat is null or plat in ('p1','p2','p3','p4')),
+  absent boolean not null default false,
   maj timestamptz not null default now()
 );
 alter table public.noel_choix enable row level security;

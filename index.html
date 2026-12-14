@@ -84,6 +84,9 @@ section.view.cur{display:block}
 /* menu */
 .sel{background:var(--snow);color:var(--ink);border-radius:18px;padding:14px 16px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-left:8px solid var(--red)}
 .sel b{font-size:18px}
+.absb{background:transparent;border:2px dashed var(--mut);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:14px}
+.absb:hover{border-color:var(--red);color:var(--red2)}
+#menu.off .dish{opacity:.45;filter:grayscale(.6)}
 .cat{margin:30px 0 10px;display:flex;align-items:center;gap:12px}
 .cat h3{font:700 clamp(28px,4vw,36px)/1 "Mountains of Christmas",serif;margin:0;color:var(--snow)}
 .cat em{font-style:normal;color:#cfe0d7;font-size:14px}
@@ -261,7 +264,7 @@ const JOB={
 const av=(p,cls="")=>`<span class="av ${cls}" style="--c:${p.c}" title="${esc(p.n)} (${esc(JOB[p.id].j)})"><svg viewBox="0 0 24 24" aria-hidden="true">${JOB[p.id].g}</svg></span>`;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-let S={};P.forEach(p=>S[p.id]={e:[],plat:null});
+let S={};P.forEach(p=>S[p.id]={e:[],plat:null,abs:false});
 let home=null,person=null,db=null,canWrite=true,owner=false,dl=null,loaded=false,lock=null;
 try{home=localStorage.getItem("tribu-home");person=localStorage.getItem("tribu-person");lock=localStorage.getItem("tribu-lock")}catch(e){}
 {const hh=location.hash.slice(1);if(H.some(x=>x.id===hh))lock=hh}
@@ -274,11 +277,12 @@ const mayPick=()=>owner||!!lock;
 const Hn=id=>H.find(h=>h.id===id).n;
 if(!PID[person]||PID[person].h!==home)person=P.find(p=>p.h===home).id;
 
-const clean=d=>{const o={e:[],plat:null};if(d){for(const v of [...(Array.isArray(d.e)?d.e:[]),d.e1,d.e2,d.ef,d.ec]){if(typeof v==="string"&&DISH[v]&&DISH[v].k!=="plat"&&!o.e.includes(v)&&o.e.length<2)o.e.push(v)}const v=d.plat;if(typeof v==="string"&&DISH[v]&&DISH[v].k==="plat")o.plat=v}return o};
+const clean=d=>{const o={e:[],plat:null,abs:false};if(d){for(const v of [...(Array.isArray(d.e)?d.e:[]),d.e1,d.e2,d.ef,d.ec]){if(typeof v==="string"&&DISH[v]&&DISH[v].k!=="plat"&&!o.e.includes(v)&&o.e.length<2)o.e.push(v)}const v=d.plat;if(typeof v==="string"&&DISH[v]&&DISH[v].k==="plat")o.plat=v;o.abs=d.absent===true||d.abs===true;if(o.abs){o.e=[];o.plat=null}}return o};
 const has=(st,x)=>DISH[x.id].k==="plat"?st.plat===x.id:st.e.includes(x.id);
 const picks=st=>[...st.e,st.plat].filter(Boolean);
-const done=id=>{const s=S[id];return !!(s.e.length&&s.plat)};
-const started=id=>{const s=S[id];return !!(s.e.length||s.plat)};
+const done=id=>{const s=S[id];return !!(s.abs||(s.e.length&&s.plat))};
+const present=()=>P.filter(p=>!S[p.id].abs);const absents=()=>P.filter(p=>S[p.id].abs);
+const started=id=>{const s=S[id];return !!(s.abs||s.e.length||s.plat)};
 
 /* neige */
 {const sn=$("#snow");let h="";for(let i=0;i<46;i++){const z=2+Math.random()*5;h+=`<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s;opacity:${(.4+Math.random()*.5).toFixed(2)}"></i>`}sn.innerHTML=h}
@@ -304,7 +308,7 @@ function drawTree(){
   const was=drawTree.done||{};drawTree.done={};
   const spk=(x,y,dl)=>`<path class="spk" style="animation-delay:${dl}s" d="M${x} ${y-6}l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"/>`;
   $("#balls").innerHTML=P.map((p,i)=>{const[x,y]=BP[p.id],d=done(p.id),s=started(p.id);drawTree.done[p.id]=d;const fresh=d&&drawTree.init&&!was[p.id];
-   return `<g${fresh?' class="newb"':''}>${d?`<circle class="halo" style="animation-delay:-${(i*.37).toFixed(2)}s" cx="${x}" cy="${y}" r="25" fill="${p.c}" filter="url(#halo)"/>`:""}<circle class="bl ${d?"on":""}" cx="${x}" cy="${y}" r="${d?17:15}" fill="${d?p.c:"#3d5a4e"}" opacity="${d?1:s?.75:.55}" stroke="${d?"#fff":s?p.c:"#ffffff55"}" stroke-width="${d?2:s?3:1.5}"/>${d?`<ellipse cx="${x-6}" cy="${y-6}" rx="5" ry="3.2" fill="#fff" opacity=".7" transform="rotate(-35 ${x-6} ${y-6})"/>`:""}<rect x="${x-5}" y="${y-(d?21:19)}" width="10" height="6" rx="2" fill="#f2c14e"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#0006" stroke-width="2.5" paint-order="stroke" font-family="Nunito">${esc(p.i)}</text>${d?spk(x+15,y-12,-(i*.5)%1.6)+spk(x-15,y+12,-((i*.5)+.8)%1.6):""}<title>${esc(p.n)} : ${d?"complet":s?"en cours":"pas encore choisi"}</title></g>`}).join("");
+   return `<g${fresh?' class="newb"':''}>${d?`<circle class="halo" style="animation-delay:-${(i*.37).toFixed(2)}s" cx="${x}" cy="${y}" r="25" fill="${p.c}" filter="url(#halo)"/>`:""}<circle class="bl ${d?"on":""}" cx="${x}" cy="${y}" r="${d?17:15}" fill="${d?p.c:"#3d5a4e"}" opacity="${d?1:s?.75:.55}" stroke="${d?"#fff":s?p.c:"#ffffff55"}" stroke-width="${d?2:s?3:1.5}"/>${d?`<ellipse cx="${x-6}" cy="${y-6}" rx="5" ry="3.2" fill="#fff" opacity=".7" transform="rotate(-35 ${x-6} ${y-6})"/>`:""}<rect x="${x-5}" y="${y-(d?21:19)}" width="10" height="6" rx="2" fill="#f2c14e"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="#0006" stroke-width="2.5" paint-order="stroke" font-family="Nunito">${esc(p.i)}</text>${d?spk(x+15,y-12,-(i*.5)%1.6)+spk(x-15,y+12,-((i*.5)+.8)%1.6):""}<title>${esc(p.n)} : ${S[p.id].abs?"absent·e":d?"complet":s?"en cours":"pas encore choisi"}</title></g>`}).join("");
   drawTree.init=true;
   const n=P.filter(p=>done(p.id)).length;
   $("#star").classList.toggle("on",n===P.length);
@@ -320,10 +324,11 @@ function renderPick(){
   else if(lock){li.hidden=false;li.textContent="Ton foyer : "+Hn(lock)+". Tu vois les choix des autres foyers sur les plats, mais tu ne peux modifier que les tiens."}
   else{li.hidden=false;li.textContent="Avant de commencer, clique sur ton foyer. Ce choix est mémorisé sur cet appareil ; ensuite tu ne pourras choisir que pour ton foyer."}
   $("#homes").innerHTML=H.map(h=>{const ps=P.filter(p=>p.h===h.id),ok=ps.every(p=>done(p.id));return `<button data-h="${h.id}" aria-pressed="${h.id===home}">${ps.map(p=>av(p,"sm")).join("")}<span>${esc(h.n)}${ok?" ✓":""}</span></button>`}).join("");
-  $("#ppl").innerHTML=P.filter(p=>p.h===home).map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===person}">${av(p,"lg")}<span>${esc(p.n)}<small class="${done(p.id)?"ok":"ko"}">${done(p.id)?"menu complet":started(p.id)?"à compléter":"rien choisi"}</small></span></button>`).join("");
+  $("#ppl").innerHTML=P.filter(p=>p.h===home).map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===person}">${av(p,"lg")}<span>${esc(p.n)}<small class="${done(p.id)?"ok":"ko"}">${S[p.id].abs?"absent·e":done(p.id)?"menu complet":started(p.id)?"à compléter":"rien choisi"}</small></span></button>`).join("");
   const s=S[person],p=PID[person];
   const miss=[];if(!s.e.length)miss.push("une entrée");if(!s.plat)miss.push("un plat");
-  $("#sel").innerHTML=`${av(p,"lg")}<b>${esc(p.n)}</b><span>${picks(s).map(i=>esc(DISH[i].n)).join(" · ")||"<span class='miss'>Rien de choisi pour l'instant</span>"}</span><span style="margin-left:auto" class="${miss.length?"ko":"ok"}"><b>${miss.length?"Il manque "+miss.join(" et "):"Menu complet ✓"}</b></span>`;
+  $("#sel").innerHTML=s.abs?`${av(p,"lg")}<b>${esc(p.n)}</b><span class="miss">Absent·e au réveillon : aucun plat à commander</span><button class="absb" data-abs style="margin-left:auto">Finalement présent·e</button>`:`${av(p,"lg")}<b>${esc(p.n)}</b><span>${picks(s).map(i=>esc(DISH[i].n)).join(" · ")||"<span class='miss'>Rien de choisi pour l'instant</span>"}</span><span style="margin-left:auto" class="${miss.length?"ko":"ok"}"><b>${miss.length?"Il manque "+miss.join(" et "):"Menu complet ✓"}</b></span><button class="absb" data-abs>Absent·e au réveillon</button>`;
+  $("#menu").classList.toggle("off",!!s.abs);
   renderMenu();
 }
 const ICON={
@@ -358,7 +363,7 @@ function sparkle(el){
 /* tribu */
 function renderTribu(){
   const miss=`<span class="miss">—</span>`;
-  $("#tb").innerHTML=H.map(h=>`<tr class="hh"><td colspan="3">${esc(h.n)}</td></tr>`+P.filter(p=>p.h===h.id).map(p=>`<tr><td class="p">${av(p,"sm")}${esc(p.n)} ${done(p.id)?"<span class='ok'>✓</span>":""}</td><td>${S[p.id].e.map(i=>esc(DISH[i].n)).join("<br>")||miss}</td><td>${S[p.id].plat?esc(DISH[S[p.id].plat].n):miss}</td></tr>`).join("")).join("");
+  $("#tb").innerHTML=H.map(h=>`<tr class="hh"><td colspan="3">${esc(h.n)}</td></tr>`+P.filter(p=>p.h===h.id).map(p=>`<tr><td class="p">${av(p,"sm")}${esc(p.n)} ${done(p.id)?"<span class='ok'>✓</span>":""}</td>${S[p.id].abs?`<td colspan="2"><span class="miss">Absent·e au réveillon</span></td>`:`<td>${S[p.id].e.map(i=>esc(DISH[i].n)).join("<br>")||miss}</td><td>${S[p.id].plat?esc(DISH[S[p.id].plat].n):miss}</td>`}</tr>`).join("")).join("");
 }
 
 /* commande */
@@ -366,20 +371,20 @@ function counts(){return CATS.map(c=>({c,rows:c.d.map(x=>({x,ps:P.filter(p=>has(
 function orderText(){
   const cs=counts();let t="Commande réveillon de Noël, au nom de Philippe\n",tot=0;
   cs.forEach(({c,rows})=>{if(!rows.length)return;t+="\n"+c.n.toUpperCase()+"\n";rows.forEach(({x,ps})=>{tot+=x.p*ps.length;t+=`${ps.length} × ${x.n} (${x.d}) : ${ps.length} × ${x.p} € = ${x.p*ps.length} €\n`})});
-  t+=`\nTotal : ${eur(tot)} pour ${P.length} couverts\nEnlèvement le 24/12 entre 10 h et 13 h à l'Atelier, rue Haute Voie 1A, 4537 Verlaine.\nAcompte en espèces ou par virement sur BE96 1030 3837 6605, communication : NOM + PRÉNOM + NOEL.\n`;return{t,tot};
+  t+=`\nTotal : ${eur(tot)} pour ${present().length} couverts${absents().length?" ("+absents().length+" absent"+(absents().length>1?"s":"")+" : "+absents().map(p=>p.n).join(", ")+")":""}\nEnlèvement le 24/12 entre 10 h et 13 h à l'Atelier, rue Haute Voie 1A, 4537 Verlaine.\nAcompte en espèces ou par virement sur BE96 1030 3837 6605, communication : NOM + PRÉNOM + NOEL.\n`;return{t,tot};
 }
 function renderCmd(){
   const cs=counts(),n=P.filter(p=>done(p.id)).length,miss=P.filter(p=>!done(p.id));let tot=0;
-  $("#cmdwarn").innerHTML=n===P.length?`<p class="note">Les 9 couverts sont complets : la commande peut partir.</p>`:`<p class="note warn">Encore ${miss.length} couvert${miss.length>1?"s":""} à compléter : ${miss.map(p=>esc(p.n)).join(", ")}.</p>`;
+  $("#cmdwarn").innerHTML=n===P.length?`<p class="note">Tous les couverts sont complets${absents().length?" ("+present().length+" présents, absents : "+absents().map(p=>esc(p.n)).join(", ")+")":""} : la commande peut partir.</p>`:`<p class="note warn">Encore ${miss.length} couvert${miss.length>1?"s":""} à compléter : ${miss.map(p=>esc(p.n)).join(", ")}.</p>`;
   $("#cmd").innerHTML=`<h3>Bon de commande</h3>`+cs.map(({c,rows})=>`<h4 style="margin:14px 0 4px">${esc(c.n)}</h4>`+(rows.length?`<table><tbody>${rows.map(({x,ps})=>{tot+=x.p*ps.length;return `<tr><td class="num" style="width:3em"><b>${ps.length} ×</b></td><td><b>${esc(x.n)}</b><br><small style="color:var(--mut)">${esc(x.d)}</small></td><td class="num">${eur(x.p)}</td><td class="num"><b>${eur(x.p*ps.length)}</b></td></tr>`}).join("")}</tbody></table>`:`<p class="miss">Aucun</p>`)).join("")+`<div class="tot"><span>Total</span><span>${eur(tot)}</span></div>`;
 }
 /* soirée */
 function renderSrv(){
   $("#srv").innerHTML=counts().map(({c,rows})=>`<div class="paper srv"><h3>${esc(c.n)}</h3>${rows.length?rows.map(({x,ps})=>`<h4><span class="q">${ps.length}</span>${esc(x.n)}</h4><ul>${ps.map(p=>`<li>${av(p,"sm")}${esc(p.n)}</li>`).join("")}</ul>`).join(""):`<p class="miss">Personne pour l'instant</p>`}</div>`).join("");
 }
-function srvText(){let t="Feuille du réveillon\n";counts().forEach(({c,rows})=>{t+="\n"+c.n.toUpperCase()+"\n";rows.forEach(({x,ps})=>t+=`- ${x.n} (${ps.length}) : ${ps.map(p=>p.n).join(", ")}\n`)});return t}
+function srvText(){let t="Feuille du réveillon\n";counts().forEach(({c,rows})=>{t+="\n"+c.n.toUpperCase()+"\n";rows.forEach(({x,ps})=>t+=`- ${x.n} (${ps.length}) : ${ps.map(p=>p.n).join(", ")}\n`)});if(absents().length)t+="\nABSENTS\n"+absents().map(p=>"- "+p.n).join("\n")+"\n";return t}
 function srvHtml(){
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Feuille du réveillon</title><style>body{font:15px/1.45 Georgia,serif;margin:28px;color:#222}h1{color:#a81d2e;margin:0 0 4px}h2{border-bottom:2px solid #a81d2e;color:#a81d2e;margin:22px 0 8px}.d{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted #bbb;break-inside:avoid}.q{font-weight:bold;min-width:2.2em}.w{color:#444}@media print{body{margin:12mm}}</style></head><body><h1>Réveillon de Noël, feuille de service</h1><div>${P.length} convives</div>`+counts().map(({c,rows})=>`<h2>${esc(c.n)}</h2>`+rows.map(({x,ps})=>`<div class="d"><span class="q">${ps.length} ×</span><span><b>${esc(x.n)}</b><br><span class="w">${ps.map(p=>esc(p.n)).join(", ")}</span></span></div>`).join("")).join("")+`<h2>Par convive</h2>`+P.map(p=>`<div class="d"><span class="q" style="min-width:6em">${esc(p.n)}</span><span class="w">${picks(S[p.id]).map(i=>esc(DISH[i].n)).join(" · ")}</span></div>`).join("")+`</body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Feuille du réveillon</title><style>body{font:15px/1.45 Georgia,serif;margin:28px;color:#222}h1{color:#a81d2e;margin:0 0 4px}h2{border-bottom:2px solid #a81d2e;color:#a81d2e;margin:22px 0 8px}.d{display:flex;gap:10px;padding:6px 0;border-bottom:1px dotted #bbb;break-inside:avoid}.q{font-weight:bold;min-width:2.2em}.w{color:#444}@media print{body{margin:12mm}}</style></head><body><h1>Réveillon de Noël, feuille de service</h1><div>${present().length} convives${absents().length?" · absents : "+absents().map(p=>esc(p.n)).join(", "):""}</div>`+counts().map(({c,rows})=>`<h2>${esc(c.n)}</h2>`+rows.map(({x,ps})=>`<div class="d"><span class="q">${ps.length} ×</span><span><b>${esc(x.n)}</b><br><span class="w">${ps.map(p=>esc(p.n)).join(", ")}</span></span></div>`).join("")).join("")+`<h2>Par convive</h2>`+P.map(p=>`<div class="d"><span class="q" style="min-width:6em">${esc(p.n)}</span><span class="w">${S[p.id].abs?"<i>absent·e</i>":picks(S[p.id]).map(i=>esc(DISH[i].n)).join(" · ")}</span></div>`).join("")+`</body></html>`;
 }
 
 function renderAll(){drawTree();renderPick();renderTribu();if(owner){renderCmd();renderSrv()}}
@@ -410,11 +415,20 @@ function save(id){
 document.addEventListener("click",e=>{
   const hb=e.target.closest("[data-h]");if(hb){const h=hb.dataset.h;if(!owner&&!lock){lock=h;try{localStorage.setItem("tribu-lock",h)}catch(x){}toast("Foyer mémorisé : "+Hn(h))}else if(!owner&&h!==lock)return;setHome(h);return}
   const pb=e.target.closest("[data-p]");if(pb){person=pb.dataset.p;try{localStorage.setItem("tribu-person",person)}catch(x){}renderPick();return}
+  if(e.target.closest("[data-abs]")){
+    if(!mayPick()||(!owner&&PID[person].h!==lock))return;
+    if(!canWrite){toast("Lecture seule : tu ne peux pas modifier");return}
+    if(db&&!loaded){toast("Un instant, je charge les choix…");return}
+    const s=S[person],n=PID[person].n;
+    if(s.abs){S[person]={e:[],plat:null,abs:false};toast(n+" est présent·e : à toi de choisir son menu")}
+    else{const had=picks(s).length;S[person]={e:[],plat:null,abs:true};toast(n+" est noté·e absent·e"+(had?" (ses choix sont retirés)":""))}
+    renderAll();save(person);return}
   const db_=e.target.closest(".dish");if(db_){
     if(!mayPick()){toast("Clique d'abord sur ton foyer, en haut");document.getElementById("homes").scrollIntoView({behavior:"smooth",block:"center"});return}
     if(!owner&&PID[person].h!==lock)return;
     if(!canWrite){toast("Lecture seule : tu ne peux pas modifier");return}
     if(db&&!loaded){toast("Un instant, je charge les choix…");return}
+    if(S[person].abs){toast(PID[person].n+" est marqué·e absent·e : clique sur « Finalement présent·e » d'abord");return}
     const x=DISH[db_.dataset.d],s=S[person];const on=has(s,x);
     if(x.k==="plat")S[person]={...s,plat:on?null:x.id};
     else if(on)S[person]={...s,e:s.e.filter(i=>i!==x.id)};
@@ -441,10 +455,10 @@ renderAll();route();
   if(!window.supabase){clearTimeout(timer);status("La connexion aux choix n'a pas pu se charger. Recharge la page.",true);return}
   const sb=window.supabase.createClient(SB_URL,SB_KEY);
   const apply=r=>{if(r&&PID[r.personne])S[r.personne]=clean(r)};
-  const load=async()=>{const{data,error}=await sb.from("noel_choix").select("*");if(error)throw error;const seen=new Set(data.map(r=>r.personne));P.forEach(p=>{if(!seen.has(p.id)&&!q[p.id])S[p.id]={e:[],plat:null}});data.forEach(apply);loaded=true;clearTimeout(timer);status("");renderAll()};
-  db={doc:id=>({set:async v=>{const{error}=await sb.from("noel_choix").upsert({personne:id,e1:v.e[0]||null,e2:v.e[1]||null,plat:v.plat,maj:new Date().toISOString()});if(error)throw error}})};
+  const load=async()=>{const{data,error}=await sb.from("noel_choix").select("*");if(error)throw error;const seen=new Set(data.map(r=>r.personne));P.forEach(p=>{if(!seen.has(p.id)&&!q[p.id])S[p.id]={e:[],plat:null,abs:false}});data.forEach(apply);loaded=true;clearTimeout(timer);status("");renderAll()};
+  db={doc:id=>({set:async v=>{const{error}=await sb.from("noel_choix").upsert({personne:id,e1:v.e[0]||null,e2:v.e[1]||null,plat:v.plat,absent:!!v.abs,maj:new Date().toISOString()});if(error)throw error}})};
   try{await load()}catch(e){clearTimeout(timer);status("Impossible de lire les choix pour l'instant. Recharge la page plus tard.",true)}
-  sb.channel("noel").on("postgres_changes",{event:"*",schema:"public",table:"noel_choix"},p=>{if(p.eventType==="DELETE"&&p.old&&PID[p.old.personne])S[p.old.personne]={e:[],plat:null};else apply(p.new);renderAll()}).subscribe();
+  sb.channel("noel").on("postgres_changes",{event:"*",schema:"public",table:"noel_choix"},p=>{if(p.eventType==="DELETE"&&p.old&&PID[p.old.personne])S[p.old.personne]={e:[],plat:null,abs:false};else apply(p.new);renderAll()}).subscribe();
   setInterval(()=>{if(!document.hidden)load().catch(()=>{})},30000);
 })();
 }

@@ -1,4 +1,4 @@
-// Tests des scénarios de choix et des accès par foyer (copie isolée, sans base de données).
+// Tests des scénarios de choix, des absents et des accès par foyer (copie isolée, sans base de données).
 // Lancer : npm i jsdom@24 && node tests/scenarios.test.js index.html
 const {JSDOM}=require("jsdom");const fs=require("fs");
 let html=fs.readFileSync(process.argv[2],"utf8").replace(/<script src=[^>]*><\/script>/g,"").replace(/<link[^>]*>/g,"");
@@ -13,12 +13,13 @@ const run=async(title,steps,expect)=>{
     if(kind==="h")q(`[data-h="${id}"]`).click();
     if(kind==="p")q(`[data-p="${id}"]`).click();
     if(kind==="d")q(`.dish[data-d="${id}"]`).click();
+    if(kind==="c")q("[data-abs]").click();
   }
   q("#cpcmd").click();await new Promise(r=>setTimeout(r,20));const order=w.__clip;
   q("#cpsrv").click();await new Promise(r=>setTimeout(r,20));const srv=w.__clip;
-  const cnt=q("#cnt").textContent;const tribu=q("#tb").textContent;
+  const cnt=q("#cnt").textContent;const tribu=q("#tb").textContent;const star=q("#star").classList.contains("on");const warn=q("#cmdwarn").textContent;
   console.log("\n=== "+title+" ===\n"+order.trim()+"\n--- feuille ---\n"+srv.trim()+"\n--- jauge: "+cnt);
-  expect({order,srv,cnt,tribu,check:(n,c,i)=>check(title+" / "+n,c,i)});
+  expect({order,srv,cnt,tribu,star,warn,check:(n,c,i)=>check(title+" / "+n,c,i)});
   dom.window.close();
 };
 (async()=>{
@@ -49,6 +50,16 @@ await run("9 convives, quantités cumulées",[
   check("veau x2",order.includes("2 × Entrecôte"));check("dinde x2",order.includes("2 × Ballotine"));check("marcassin x2",order.includes("2 × Effiloché"));
   check("feuille SJ",srv.includes("Saint-Jacques (4) : Gaëtan, Sébastien, Philippe, Patricia"));
   const tot=3*22+24+22+22+4*28+23+30+23+3*29+2*28+2*25+2*24;check("total "+tot,order.includes("Total : "+tot.toLocaleString("fr-BE")+" €"),order.match(/Total.*/)[0])});
+await run("absent : marqué complet, choix retirés",[["h","laura"],["p","laura"],["d","f1"],["d","p1"],["c","abs"]],({order,cnt,tribu,srv,check})=>{
+  check("jauge 1",cnt==="1 / 9");check("plus de rouget",!order.includes("Rouget"));check("8 couverts",order.includes("pour 8 couverts (1 absent : Laura)"));check("tribu",tribu.includes("Absent·e"));check("feuille",srv.includes("ABSENTS\n- Laura"))});
+await run("absent : clic sur un plat refusé",[["p","laura"],["c","abs"],["d","p1"]],({order,check})=>{check("pas de plat",!order.includes("Steak"))});
+await run("absent puis présent à nouveau",[["p","laura"],["c","abs"],["c","abs"],["d","c1"],["d","p2"]],({order,cnt,check})=>{check("9 couverts",order.includes("pour 9 couverts\n"));check("jauge 1",cnt==="1 / 9");check("SJ",order.includes("1 × Saint-Jacques"))});
+await run("8 complets + 1 absent = étoile allumée",[
+ ["h","laura"],["p","laura"],["d","f1"],["d","p1"],["p","gaetan"],["d","c1"],["d","p1"],
+ ["h","sebastien"],["p","sebastien"],["d","f1"],["d","p2"],["p","chloe"],["d","c2"],["d","p3"],
+ ["h","mickael"],["p","fanny"],["d","f2"],["d","p4"],["p","eva"],["c","abs"],["p","mickael"],["d","f3"],["d","p1"],
+ ["h","philippe"],["p","philippe"],["d","c1"],["d","p3"],["p","patricia"],["d","f1"],["d","p4"]],({order,cnt,star,warn,check})=>{
+  check("jauge 9",cnt==="9 / 9");check("étoile",star);check("8 couverts",order.includes("pour 8 couverts (1 absent : Eva)"));check("message prêt",warn.includes("la commande peut partir"))});
 console.log(`\nRÉSULTAT : ${ok} vérifications OK, ${fail} échec(s)`);
 })();
 // Tests d'accès par foyer
